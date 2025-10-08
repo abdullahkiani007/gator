@@ -17,7 +17,10 @@ func (c *commands) Run(s *state, cmd command) error {
 	if !ok {
 		return fmt.Errorf("%s Command is not registerd", cmd.Name)
 	}
-	f(s, cmd)
+	err := f(s, cmd)
+	if err != nil {
+		return err
+	}
 	return nil
 }
 
