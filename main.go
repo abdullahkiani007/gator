@@ -40,6 +40,8 @@ func main() {
 	commands.Register("register", register)
 	commands.Register("reset", reset)
 	commands.Register("users", getUsers)
+	commands.Register("agg", handlerAgg)
+	commands.Register("addfeed", handleAddFeed)
 
 	args := os.Args
 	if len(args) < 2 {

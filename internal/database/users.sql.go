@@ -44,17 +44,19 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 }
 
 const getUser = `-- name: GetUser :one
-SELECT FROM users
+SELECT id, created_at, updated_at, name FROM users
 WHERE name = $1
 `
 
-type GetUserRow struct {
-}
-
-func (q *Queries) GetUser(ctx context.Context, name string) (GetUserRow, error) {
+func (q *Queries) GetUser(ctx context.Context, name string) (User, error) {
 	row := q.db.QueryRowContext(ctx, getUser, name)
-	var i GetUserRow
-	err := row.Scan()
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.Name,
+	)
 	return i, err
 }
 
@@ -91,11 +93,11 @@ func (q *Queries) GetUsers(ctx context.Context) ([]User, error) {
 	return items, nil
 }
 
-const reset = `-- name: Reset :exec
+const resetUser = `-- name: ResetUser :exec
 DELETE from users
 `
 
-func (q *Queries) Reset(ctx context.Context) error {
-	_, err := q.db.ExecContext(ctx, reset)
+func (q *Queries) ResetUser(ctx context.Context) error {
+	_, err := q.db.ExecContext(ctx, resetUser)
 	return err
 }

@@ -6,11 +6,11 @@ RETURNING *;
 
 
 -- name: GetUser :one
-SELECT FROM users
+SELECT * FROM users
 WHERE name = $1;
 
 
--- name: Reset :exec
+-- name: ResetUser :exec
 DELETE from users;
 
 

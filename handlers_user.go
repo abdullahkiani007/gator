@@ -54,7 +54,13 @@ func register(s *state, cmd command) error {
 
 func reset(s *state, _ command) error {
 	query := s.dbQueries
-	err := query.Reset(context.Background())
+	var err error
+	err = query.ResetUser(context.Background())
+	if err != nil {
+		return err
+	}
+	err = query.ResetFeed(context.Background())
+
 	return err
 }
 
