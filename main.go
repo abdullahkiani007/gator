@@ -42,6 +42,9 @@ func main() {
 	commands.Register("users", getUsers)
 	commands.Register("agg", handlerAgg)
 	commands.Register("addfeed", handleAddFeed)
+	commands.Register("feeds", handleListFeeds)
+	commands.Register("follow", handleFeedFollow)
+	commands.Register("following", handleListFollowingFeeds)
 
 	args := os.Args
 	if len(args) < 2 {

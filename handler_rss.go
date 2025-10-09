@@ -22,8 +22,38 @@ func handleAddFeed(s *state, cmd command) error {
 	if err != nil {
 		return err
 	}
+	follow(context.Background(), s.dbQueries, s.config.Current_user_name, cmd.Args[1])
 
 	fmt.Printf("feed added: %v", feed)
 	return nil
 
+}
+
+func handleListFeeds(s *state, cmd command) error {
+	feeds, err := listFeeds(context.Background(), s.dbQueries)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Feeds %v", feeds)
+	return nil
+}
+
+func handleFeedFollow(s *state, cmd command) error {
+	err := follow(context.Background(), s.dbQueries, s.config.Current_user_name, cmd.Args[0])
+	return err
+}
+
+func handleListFollowingFeeds(s *state, cmd command) error {
+	feeds, err := listFollowing(context.Background(), s.dbQueries, s.config.Current_user_name)
+	if err != nil {
+		return err
+	}
+	fmt.Println("====================\n\nFeeds Followed ")
+
+	for _, val := range feeds {
+		fmt.Printf("-> %v\n", val.FeedName)
+	}
+
+	return nil
 }

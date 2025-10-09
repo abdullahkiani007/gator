@@ -83,3 +83,51 @@ func addFeed(ctx context.Context, db *database.Queries, userName string, name st
 	}
 	return f, nil
 }
+
+func listFeeds(ctx context.Context, db *database.Queries) ([]database.GetFeedsRow, error) {
+	feeds, err := db.GetFeeds(ctx)
+	if err != nil {
+		return []database.GetFeedsRow{}, err
+	}
+
+	return feeds, nil
+}
+
+func follow(ctx context.Context, db *database.Queries, userName string, url string) error {
+	u, err := db.GetUser(ctx, userName)
+	if err != nil {
+		return err
+	}
+
+	feed, err := db.GetFeedByURL(ctx, url)
+	if err != nil {
+		return err
+	}
+
+	args := database.CreateFeedFollowParams{
+		ID:        uuid.New(),
+		FeedID:    feed.ID,
+		UserID:    u.ID,
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	}
+	result, err := db.CreateFeedFollow(ctx, args)
+	fmt.Printf("result after follow %v", result)
+	return nil
+
+}
+
+func listFollowing(ctx context.Context, db *database.Queries, userName string) ([]database.GetFeedFollowsForUserRow, error) {
+	u, err := db.GetUser(ctx, userName)
+	if err != nil {
+		return []database.GetFeedFollowsForUserRow{}, err
+	}
+
+	f, err := db.GetFeedFollowsForUser(ctx, u.ID)
+	if err != nil {
+		return []database.GetFeedFollowsForUserRow{}, err
+	}
+
+	return f, nil
+
+}
