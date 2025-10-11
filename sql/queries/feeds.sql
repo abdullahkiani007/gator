@@ -27,6 +27,10 @@ INNER JOIN users on users.id = feed_inserted.user_id
 INNER JOIN feeds On feeds.id = feed_inserted.feed_id;
 
 
+-- name: UnfollowFeed :exec
+DELETE FROM feed_follows
+WHERE user_id = $1 and feed_id = $2;
+
 -- name: GetFeedFollowsForUser :many
 SELECT feed_follows.*,feeds.name as feed_name ,users.name as user_name FROM feed_follows
 INNER JOIN users on feed_follows.user_id = users.id
@@ -37,3 +41,18 @@ WHERE feed_follows.user_id = $1;
 -- name: GetFeedByURL :one
 SELECT * FROM feeds
 WHERE url = $1;
+
+
+-- name: MarkFeedFetched :one
+UPDATE feeds
+SET
+    last_fetched_at = NOW(),
+    updated_at = NOW()
+WHERE id = $1
+RETURNING *;
+
+
+-- name: GetNextFeedToFetch :one
+SELECT * FROM feeds
+ORDER BY last_fetched_at ASC NULLS FIRST
+LIMIT 1;

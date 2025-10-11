@@ -41,11 +41,12 @@ func main() {
 	commands.Register("reset", reset)
 	commands.Register("users", getUsers)
 	commands.Register("agg", handlerAgg)
-	commands.Register("addfeed", handleAddFeed)
+	commands.Register("addfeed", middlewareLoggedIn(handleAddFeed))
 	commands.Register("feeds", handleListFeeds)
-	commands.Register("follow", handleFeedFollow)
-	commands.Register("following", handleListFollowingFeeds)
-
+	commands.Register("follow", middlewareLoggedIn(handleFeedFollow))
+	commands.Register("following", middlewareLoggedIn(handleListFollowingFeeds))
+	commands.Register("unfollow", middlewareLoggedIn(handleUnFollowFeed))
+	commands.Register("browse", middlewareLoggedIn(handleFetchPosts))
 	args := os.Args
 	if len(args) < 2 {
 		log.Fatal("Invalid number of args")
